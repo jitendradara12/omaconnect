@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Column {
@@ -41,8 +42,8 @@ Column {
         hasCursor: panel.cursorActive && panel.focusSection === "media" && !panel.mediaExpanded
         radius: Style.cornerRadius
         foreground: root.foreground
-        fill: Style.hoverFillFor(root.foreground, Color.accent)
-        currentFill: Style.selectedFillFor(root.foreground, Color.accent)
+        fill: Style.hoverFillFor(root.foreground, Commons.Color.accent)
+        currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
 
         MouseArea {
             anchors.fill: parent
@@ -61,7 +62,7 @@ Column {
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: root.isPlaying ? "󰝚" : "󰎈"
-            color: root.isPlaying ? Color.accent : root.foreground
+            color: root.isPlaying ? Commons.Color.accent : root.foreground
             font.family: root.fontFamily
             font.pixelSize: Style.font.caption
         }
@@ -102,7 +103,7 @@ Column {
         width: parent.width
         implicitHeight: cardContent.implicitHeight + Style.space(20)
         radius: Style.cornerRadius
-        color: Style.hoverFillFor(root.foreground, Color.accent)
+        color: Style.hoverFillFor(root.foreground, Commons.Color.accent)
         border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.08)
         border.width: 1
         clip: true
@@ -174,7 +175,7 @@ Column {
                         anchors.centerIn: parent
                         visible: bgArt.status !== Image.Ready
                         text: "󰎈"
-                        color: root.hasMedia ? Color.accent : Qt.darker(root.foreground, 1.5)
+                        color: root.hasMedia ? Commons.Color.accent : Qt.darker(root.foreground, 1.5)
                         font.family: root.fontFamily
                         font.pixelSize: Style.font.display
                     }
@@ -239,8 +240,8 @@ Column {
                                 implicitHeight: Style.space(22)
                                 radius: Style.cornerRadius
                                 foreground: root.foreground
-                                fill: isCurrent ? Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.18) : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
-                                currentFill: Style.selectedFillFor(root.foreground, Color.accent)
+                                fill: isCurrent ? Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.18) : Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.06)
+                                currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
 
                                 PanelToolTip {
                                     visible: chipMouseArea.containsMouse && !isCurrent
@@ -266,7 +267,7 @@ Column {
                                     Text {
                                         textFormat: Text.PlainText
                                         text: "󰐌"
-                                        color: isCurrent ? Color.accent : Qt.darker(root.foreground, 1.4)
+                                        color: isCurrent ? Commons.Color.accent : Qt.darker(root.foreground, 1.4)
                                         font.family: root.fontFamily
                                         font.pixelSize: Style.font.caption
                                         anchors.verticalCenter: parent.verticalCenter
@@ -302,8 +303,8 @@ Column {
                     hasCursor: panel.cursorActive && panel.focusSection === "media" && panel.mediaExpanded && panel.mediaControlIndex === 0
                     radius: width / 2
                     foreground: root.foreground
-                    fill: Style.hoverFillFor(root.foreground, Color.accent)
-                    currentFill: Style.selectedFillFor(root.foreground, Color.accent)
+                    fill: Style.hoverFillFor(root.foreground, Commons.Color.accent)
+                    currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
 
                     PanelToolTip {
                         visible: prevMouseArea.containsMouse
@@ -344,8 +345,8 @@ Column {
                     hasCursor: panel.cursorActive && panel.focusSection === "media" && panel.mediaExpanded && panel.mediaControlIndex === 1
                     radius: width / 2
                     foreground: root.foreground
-                    fill: Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.18)
-                    currentFill: Style.selectedFillFor(root.foreground, Color.accent)
+                    fill: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.18)
+                    currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
 
                     PanelToolTip {
                         visible: playMouseArea.containsMouse
@@ -371,7 +372,7 @@ Column {
                         textFormat: Text.PlainText
                         anchors.centerIn: parent
                         text: root.isPlaying ? "󰏤" : "󰐊"
-                        color: Color.accent
+                        color: Commons.Color.accent
                         font.family: root.fontFamily
                         font.pixelSize: Style.font.title
                     }
@@ -386,8 +387,8 @@ Column {
                     hasCursor: panel.cursorActive && panel.focusSection === "media" && panel.mediaExpanded && panel.mediaControlIndex === 2
                     radius: width / 2
                     foreground: root.foreground
-                    fill: Style.hoverFillFor(root.foreground, Color.accent)
-                    currentFill: Style.selectedFillFor(root.foreground, Color.accent)
+                    fill: Style.hoverFillFor(root.foreground, Commons.Color.accent)
+                    currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
 
                     PanelToolTip {
                         visible: nextMouseArea.containsMouse

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Column {
@@ -68,7 +69,7 @@ Column {
                     textFormat: Text.PlainText
                     visible: root.showDeviceTypeIcons && !!(root.device && root.device.type && root.device.type !== "unknown")
                     text: root.service ? root.service.deviceTypeIcon(root.device ? root.device.type : "") : ""
-                    color: (root.device && root.device.reachable) ? Color.accent : Qt.darker(root.foreground, 1.4)
+                    color: (root.device && root.device.reachable) ? Commons.Color.accent : Qt.darker(root.foreground, 1.4)
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.title
                     anchors.verticalCenter: parent.verticalCenter
@@ -112,8 +113,8 @@ Column {
                     textFormat: Text.PlainText
                     text: root.service ? ((root.showBattery && root.device && root.device.capabilities && root.device.capabilities.battery && root.device.battery >= 0) ? root.service.deviceBatteryIcon(root.device) : root.service.deviceNetworkIcon(root.device)) : ""
                     color: (root.showBattery && root.device && root.device.capabilities && root.device.capabilities.battery && root.device.battery >= 0 && root.device.battery <= 20 && !(root.device.isCharging || root.device.charging))
-                        ? Color.urgent
-                        : ((root.device && (root.device.isCharging || root.device.charging)) ? Color.accent : root.foreground)
+                        ? Commons.Color.urgent
+                        : ((root.device && (root.device.isCharging || root.device.charging)) ? Commons.Color.accent : root.foreground)
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall
                     anchors.verticalCenter: parent.verticalCenter
@@ -123,8 +124,8 @@ Column {
                     textFormat: Text.PlainText
                     text: root.service ? root.service.deviceBatteryText(root.device, root.showBattery, root.showNetwork) : ""
                     color: (root.showBattery && root.device && root.device.battery >= 0 && root.device.battery <= 20 && !(root.device.isCharging || root.device.charging))
-                        ? Color.urgent
-                        : ((root.device && (root.device.isCharging || root.device.charging)) ? Color.accent : root.foreground)
+                        ? Commons.Color.urgent
+                        : ((root.device && (root.device.isCharging || root.device.charging)) ? Commons.Color.accent : root.foreground)
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall
                     font.bold: !!(root.showBattery && root.device && root.device.battery >= 0 && root.device.battery <= 20 && !(root.device.isCharging || root.device.charging))
@@ -141,8 +142,8 @@ Column {
         implicitHeight: Math.max(bannerText.implicitHeight, Style.space(18)) + Style.space(8)
         radius: Style.cornerRadius
         color: ((root.service && (root.service.actionError || root.service.fileTransferError)) || (root.panel && root.panel.composerError))
-            ? Qt.rgba(Color.urgent.r, Color.urgent.g, Color.urgent.b, 0.15)
-            : Style.hoverFillFor(root.foreground, Color.accent)
+            ? Qt.rgba(Commons.Color.urgent.r, Commons.Color.urgent.g, Commons.Color.urgent.b, 0.15)
+            : Style.hoverFillFor(root.foreground, Commons.Color.accent)
 
         Text {
             id: bannerText
@@ -160,7 +161,7 @@ Column {
                 if (root.service && root.service.fileTransferMessage) return root.service.fileTransferMessage
                 return ""
             }
-            color: ((root.service && (root.service.actionError || root.service.fileTransferError)) || (root.panel && root.panel.composerError)) ? Color.urgent : root.foreground
+            color: ((root.service && (root.service.actionError || root.service.fileTransferError)) || (root.panel && root.panel.composerError)) ? Commons.Color.urgent : root.foreground
             font.family: root.fontFamily
             font.pixelSize: Style.font.caption
             elide: Text.ElideRight
@@ -192,7 +193,7 @@ Column {
                 textFormat: Text.PlainText
                 anchors.centerIn: parent
                 text: "✕"
-                color: ((root.service && (root.service.actionError || root.service.fileTransferError)) || (root.panel && root.panel.composerError)) ? Color.urgent : root.foreground
+                color: ((root.service && (root.service.actionError || root.service.fileTransferError)) || (root.panel && root.panel.composerError)) ? Commons.Color.urgent : root.foreground
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
                 opacity: parent.pressed ? 0.6 : 0.85
@@ -205,8 +206,8 @@ Column {
         width: parent.width
         implicitHeight: incomingContent.implicitHeight + Style.space(16)
         radius: Style.cornerRadius
-        color: Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.14)
-        border.color: Color.accent
+        color: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.14)
+        border.color: Commons.Color.accent
         border.width: 1
 
         Column {
@@ -291,8 +292,8 @@ Column {
             hasCursor: !!(modelData && panel.cursorActive && panel.focusSection === "devices" && panel.selectedIndex === index)
             current: isCurrent
             foreground: root.foreground
-            fill: Style.hoverFillFor(root.foreground, Color.accent)
-            currentFill: Style.selectedFillFor(root.foreground, Color.accent)
+            fill: Style.hoverFillFor(root.foreground, Commons.Color.accent)
+            currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
 
             MouseArea {
                 anchors.fill: parent
@@ -326,7 +327,7 @@ Column {
                         textFormat: Text.PlainText
                         visible: root.showDeviceTypeIcons
                         text: (root.service && modelData) ? root.service.deviceTypeIcon(modelData.type) : "󰄜"
-                        color: (modelData && modelData.paired && modelData.reachable) ? Color.accent : Qt.darker(root.foreground, 1.5)
+                        color: (modelData && modelData.paired && modelData.reachable) ? Commons.Color.accent : Qt.darker(root.foreground, 1.5)
                         font.family: root.fontFamily
                         font.pixelSize: Style.font.body
                         anchors.verticalCenter: parent.verticalCenter

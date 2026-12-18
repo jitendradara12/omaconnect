@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Column {
@@ -35,8 +36,8 @@ Column {
             hasCursor: panel.cursorActive && panel.focusSection === "commands" && !panel.commandsExpanded
             radius: Style.cornerRadius
             foreground: root.foreground
-            fill: Style.hoverFillFor(root.foreground, Color.accent)
-            currentFill: Style.selectedFillFor(root.foreground, Color.accent)
+            fill: Style.hoverFillFor(root.foreground, Commons.Color.accent)
+            currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
 
             MouseArea {
                 anchors.fill: parent
@@ -118,8 +119,8 @@ Column {
                 implicitHeight: cmdRow.implicitHeight + Style.space(8)
                 hasCursor: panel.cursorActive && panel.focusSection === "commands" && panel.commandsExpanded && panel.commandSelectedIndex === index
                 foreground: root.foreground
-                fill: Style.hoverFillFor(root.foreground, Color.accent)
-                currentFill: Style.selectedFillFor(root.foreground, Color.accent)
+                fill: Style.hoverFillFor(root.foreground, Commons.Color.accent)
+                currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
 
                 MouseArea {
                     anchors.fill: parent
