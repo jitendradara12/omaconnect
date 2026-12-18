@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Column {
@@ -79,8 +80,8 @@ Column {
                 hasCursor: panel.cursorActive && panel.focusSection === "actions" && panel.actionSelectedIndex === index
                 current: (modelData === "ping" && panel.activeComposer === "ping") || (modelData === "text" && panel.activeComposer === "text") || (modelData === "file" && !!(root.service && root.service.fileBusy))
                 foreground: root.foreground
-                fill: Style.hoverFillFor(root.foreground, Color.accent)
-                currentFill: Style.selectedFillFor(root.foreground, Color.accent)
+                fill: Style.hoverFillFor(root.foreground, Commons.Color.accent)
+                currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
                 enabled: !root.service || (modelData === "file" ? true : (root.service.actionState !== "running"))
 
                 MouseArea {
@@ -105,7 +106,7 @@ Column {
                         textFormat: Text.PlainText
                         visible: actionSurface.actionIcon !== ""
                         text: actionSurface.actionIcon
-                        color: actionSurface.current ? Color.accent : root.foreground
+                        color: actionSurface.current ? Commons.Color.accent : root.foreground
                         font.family: root.fontFamily
                         font.pixelSize: Style.font.caption
                         anchors.verticalCenter: parent.verticalCenter
