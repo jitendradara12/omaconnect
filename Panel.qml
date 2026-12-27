@@ -631,7 +631,6 @@ Panel {
                 id: contentColumn
                 width: scrollView.width
                 spacing: Style.space(12)
-                bottomPadding: Style.space(8)
 
                 DeviceSection {
                     id: deviceSection

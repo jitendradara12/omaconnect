@@ -18,6 +18,13 @@ Column {
     readonly property var service: panel ? panel.service : null
     readonly property color foreground: bar ? bar.foreground : "#ffffff"
     readonly property string fontFamily: bar ? bar.fontFamily : "sans-serif"
+    // One content line on each side, shared by every section. It is the theme's
+    // control padding, so text in rows, cards and buttons lines up.
+    readonly property int inset: Style.spacing.controlPaddingX
+    readonly property int gutter: Style.space(4)
+    readonly property int rowButtonPadding: Math.max(0, inset - gutter - Style.normalBorderWidth)
+    // Puts the refresh glyph, not its button box, on the content line.
+    readonly property int refreshTrail: Math.max(0, inset - Math.round((refreshNetBtn.width - refreshNetBtn.fontSize) / 2))
     property alias addressInput: addressInput
     readonly property var filteredPeers: service ? service.filteredTailscalePeers(addressInput.text).slice(0, 8) : []
 
@@ -34,7 +41,7 @@ Column {
         spacing: Style.space(6)
 
         CursorSurface {
-            width: Math.max(1, parent.width - (panel.networkExpanded ? refreshNetBtn.implicitWidth + Style.space(6) : 0))
+            width: Math.max(1, parent.width - (panel.networkExpanded ? refreshNetBtn.implicitWidth + Style.space(6) + root.refreshTrail : 0))
             implicitHeight: headerRow.implicitHeight + Style.space(6)
             hasCursor: panel.cursorActive && panel.focusSection === "network" && (!panel.networkExpanded || panel.networkSelectedIndex === 0)
             radius: Style.cornerRadius
@@ -56,6 +63,7 @@ Column {
             Row {
                 id: headerRow
                 anchors.left: parent.left
+                anchors.leftMargin: root.inset
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.space(6)
 
@@ -110,6 +118,8 @@ Column {
 
         Text {
             textFormat: Text.PlainText
+            leftPadding: root.inset
+            rightPadding: root.inset
             visible: !!(root.service && root.service.localTailscaleAddress)
             width: parent.width
             text: "This computer: " + (root.service ? root.service.localTailscaleAddress : "")
@@ -121,6 +131,8 @@ Column {
 
         Text {
             textFormat: Text.PlainText
+            leftPadding: root.inset
+            rightPadding: root.inset
             visible: !!(root.service && !root.service.customAddressesReady && root.service.discoveryState === "ready")
             width: parent.width
             text: "KDE Connect's saved address list is unavailable. Refresh before adding or removing addresses."
@@ -132,6 +144,8 @@ Column {
 
         Text {
             textFormat: Text.PlainText
+            leftPadding: root.inset
+            rightPadding: root.inset
             visible: !!(root.service && !root.service.tailscaleLoading && !root.service.tailscaleInstalled)
             width: parent.width
             text: "Install Tailscale on both devices for simple connections across networks, or enter another VPN IP below."
@@ -213,10 +227,15 @@ Column {
 
                     Row {
                         id: peerRow
-                        width: parent.width
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: root.inset
+                        anchors.rightMargin: root.gutter
+                        anchors.verticalCenter: parent.verticalCenter
                         spacing: Style.space(8)
 
                         Text {
+                            id: peerDot
                             textFormat: Text.PlainText
                             text: "●"
                             color: (modelData && modelData.online) ? Commons.Color.accent : Qt.darker(root.foreground, 1.6)
@@ -227,7 +246,7 @@ Column {
                         Text {
                             // Device-controlled string: PlainText so markup in a remote peer name is displayed, never parsed
                             textFormat: Text.PlainText
-                            width: Math.max(1, parent.width - peerButton.implicitWidth - Style.space(24))
+                            width: Math.max(1, parent.width - peerDot.implicitWidth - peerButton.implicitWidth - parent.spacing * 2)
                             text: modelData ? (modelData.name + "  " + modelData.address + (modelData.online ? "" : "  Offline")) : ""
                             color: (modelData && modelData.online) ? root.foreground : Qt.darker(root.foreground, 1.5)
                             font.family: root.fontFamily
@@ -242,6 +261,7 @@ Column {
                             foreground: root.foreground
                             fontFamily: root.fontFamily
                             fontSize: Style.font.bodySmall
+                            horizontalPadding: root.rowButtonPadding
                             enabled: !!(root.service && root.service.customAddressesReady && !root.service.addressBusy && peerButton.text !== "Saved")
                             onClicked: if (root.service && modelData) root.service.addCustomAddress(modelData.address)
                         }
@@ -258,6 +278,8 @@ Column {
             Text {
                 textFormat: Text.PlainText
                 text: "SAVED ADDRESSES"
+                leftPadding: root.inset
+                rightPadding: root.inset
                 color: Qt.darker(root.foreground, 1.35)
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
@@ -290,7 +312,11 @@ Column {
 
                     Row {
                         id: savedRow
-                        width: parent.width
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: root.inset
+                        anchors.rightMargin: root.gutter
+                        anchors.verticalCenter: parent.verticalCenter
                         spacing: Style.space(6)
 
                         Text {
@@ -310,6 +336,7 @@ Column {
                             foreground: root.foreground
                             fontFamily: root.fontFamily
                             fontSize: Style.font.bodySmall
+                            horizontalPadding: root.rowButtonPadding
                             enabled: !!(root.service && root.service.customAddressesReady && !root.service.addressBusy)
                             onClicked: if (root.service) root.service.removeCustomAddress(modelData)
                         }

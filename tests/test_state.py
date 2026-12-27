@@ -2379,7 +2379,7 @@ class QmlWiringAndContractTests(unittest.TestCase):
     self.assertIn("anchors.right: parent.right", media_section)
     self.assertIn("anchors.leftMargin: Style.space(6)", media_section)
     self.assertIn("anchors.rightMargin: Style.space(6)", media_section)
-    self.assertIn("anchors.rightMargin: Style.space(2)", media_section)
+    self.assertIn("anchors.rightMargin: root.inset", media_section)
     self.assertIn("implicitHeight: Style.space(20)", media_section)
     self.assertNotIn("Math.max(1, parent.width - Style.space(32))", media_section)
 

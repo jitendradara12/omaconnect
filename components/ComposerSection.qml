@@ -18,6 +18,9 @@ Column {
     readonly property string deviceName: panel ? panel.deviceName : "KDE Connect"
     readonly property color foreground: bar ? bar.foreground : "#ffffff"
     readonly property string fontFamily: bar ? bar.fontFamily : "sans-serif"
+    // One content line on each side, shared by every section. It is the theme's
+    // control padding, so text in rows, cards and buttons lines up.
+    readonly property int inset: Style.spacing.controlPaddingX
 
     property alias pingInput: pingInput
     property alias textInput: textInput
@@ -30,6 +33,7 @@ Column {
         Text {
             // Device-controlled string: PlainText so markup in a remote name is displayed, never parsed
             textFormat: Text.PlainText
+            leftPadding: root.inset
             text: "Ping " + root.deviceName
             color: root.foreground
             font.family: root.fontFamily
@@ -90,6 +94,7 @@ Column {
 
         Text {
             textFormat: Text.PlainText
+            leftPadding: root.inset
             visible: panel.activeComposer === "ping" && panel.composerError !== ""
             text: panel.composerError
             color: Commons.Color.urgent
@@ -105,6 +110,7 @@ Column {
 
         Text {
             textFormat: Text.PlainText
+            leftPadding: root.inset
             text: "Share text or link with " + root.deviceName
             color: root.foreground
             font.family: root.fontFamily
@@ -165,6 +171,7 @@ Column {
 
         Text {
             textFormat: Text.PlainText
+            leftPadding: root.inset
             visible: panel.activeComposer === "text" && panel.composerError !== ""
             text: panel.composerError
             color: Commons.Color.urgent

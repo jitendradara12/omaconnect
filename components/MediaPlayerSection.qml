@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -19,6 +20,9 @@ Column {
     readonly property var device: panel ? panel.device : null
     readonly property color foreground: bar ? bar.foreground : "#ffffff"
     readonly property string fontFamily: bar ? bar.fontFamily : "sans-serif"
+    // One content line on each side, shared by every section. It is the theme's
+    // control padding, so text in rows, cards and buttons lines up.
+    readonly property int inset: Style.spacing.controlPaddingX
 
     readonly property var media: (service && service.mediaState) ? service.mediaState : null
     readonly property bool hasMedia: !!(media && (media.title || media.artist || media.album || media.player))
@@ -60,6 +64,7 @@ Column {
             id: musicIcon
             textFormat: Text.PlainText
             anchors.left: parent.left
+            anchors.leftMargin: root.inset
             anchors.verticalCenter: parent.verticalCenter
             text: root.isPlaying ? "󰝚" : "󰎈"
             color: root.isPlaying ? Commons.Color.accent : root.foreground
@@ -71,7 +76,7 @@ Column {
             id: chevronIcon
             textFormat: Text.PlainText
             anchors.right: parent.right
-            anchors.rightMargin: Style.space(2)
+            anchors.rightMargin: root.inset
             anchors.verticalCenter: parent.verticalCenter
             text: "󰅀"
             color: Qt.darker(root.foreground, 1.4)
@@ -117,19 +122,35 @@ Column {
             smooth: true
             opacity: 0.14
             visible: status === Image.Ready
+            layer.enabled: visible && Style.cornerRadius > 0
+            layer.effect: MultiEffect {
+                maskEnabled: true
+                maskSource: backdropMask
+            }
+        }
+
+        Rectangle {
+            id: backdropMask
+            anchors.fill: parent
+            visible: false
+            layer.enabled: true
+            radius: mediaCard.radius
+            color: "black"
         }
 
         Rectangle {
             anchors.fill: parent
             visible: backdropArt.visible
-            color: Qt.rgba(0, 0, 0, 0.35)
+            radius: mediaCard.radius
+            color: Qt.alpha(Commons.Color.popups.background, 0.35)
         }
 
         PanelActionButton {
             id: minimizeBtn
             anchors.top: parent.top
             anchors.right: parent.right
-            anchors.margins: Style.space(8)
+            anchors.topMargin: Style.space(8)
+            anchors.rightMargin: Math.max(0, root.inset - Math.round((width - fontSize) / 2))
             iconText: "󰅃"
             tooltipText: "Minimize"
             foreground: root.foreground
@@ -143,7 +164,9 @@ Column {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: Style.space(10)
+            anchors.topMargin: Style.space(10)
+            anchors.leftMargin: root.inset
+            anchors.rightMargin: root.inset
             spacing: Style.space(10)
 
             Row {
@@ -168,6 +191,20 @@ Column {
                         asynchronous: true
                         smooth: true
                         visible: status === Image.Ready
+                        layer.enabled: visible && Style.cornerRadius > 0
+                        layer.effect: MultiEffect {
+                            maskEnabled: true
+                            maskSource: coverMask
+                        }
+                    }
+
+                    Rectangle {
+                        id: coverMask
+                        anchors.fill: parent
+                        visible: false
+                        layer.enabled: true
+                        radius: coverFrame.radius
+                        color: "black"
                     }
 
                     Text {
@@ -235,6 +272,8 @@ Column {
                                 required property string modelData
                                 required property int index
                                 readonly property bool isCurrent: modelData === root.trackPlayer
+                                // Without this the chip has no background and its padding reads as a stray indent.
+                                current: isCurrent
 
                                 implicitWidth: chipContent.implicitWidth + Style.space(14)
                                 implicitHeight: Style.space(22)
@@ -296,12 +335,13 @@ Column {
 
                 CursorSurface {
                     id: prevBtn
+                    anchors.verticalCenter: parent.verticalCenter
                     implicitWidth: Style.space(40)
                     implicitHeight: Style.space(34)
                     enabled: root.hasMedia
                     opacity: enabled ? 1 : 0.4
                     hasCursor: panel.cursorActive && panel.focusSection === "media" && panel.mediaExpanded && panel.mediaControlIndex === 0
-                    radius: width / 2
+                    radius: Style.cornerRadius
                     foreground: root.foreground
                     fill: Style.hoverFillFor(root.foreground, Commons.Color.accent)
                     currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
@@ -338,12 +378,13 @@ Column {
 
                 CursorSurface {
                     id: playPauseBtn
+                    anchors.verticalCenter: parent.verticalCenter
                     implicitWidth: Style.space(48)
                     implicitHeight: Style.space(40)
                     enabled: root.hasMedia
                     opacity: enabled ? 1 : 0.4
                     hasCursor: panel.cursorActive && panel.focusSection === "media" && panel.mediaExpanded && panel.mediaControlIndex === 1
-                    radius: width / 2
+                    radius: Style.cornerRadius
                     foreground: root.foreground
                     fill: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.18)
                     currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
@@ -380,12 +421,13 @@ Column {
 
                 CursorSurface {
                     id: nextBtn
+                    anchors.verticalCenter: parent.verticalCenter
                     implicitWidth: Style.space(40)
                     implicitHeight: Style.space(34)
                     enabled: root.hasMedia
                     opacity: enabled ? 1 : 0.4
                     hasCursor: panel.cursorActive && panel.focusSection === "media" && panel.mediaExpanded && panel.mediaControlIndex === 2
-                    radius: width / 2
+                    radius: Style.cornerRadius
                     foreground: root.foreground
                     fill: Style.hoverFillFor(root.foreground, Commons.Color.accent)
                     currentFill: Style.selectedFillFor(root.foreground, Commons.Color.accent)
