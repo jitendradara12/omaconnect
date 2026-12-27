@@ -19,6 +19,11 @@ Column {
     readonly property var device: panel ? panel.device : null
     readonly property color foreground: bar ? bar.foreground : "#ffffff"
     readonly property string fontFamily: bar ? bar.fontFamily : "sans-serif"
+    // One content line on each side, shared by every section. It is the theme's
+    // control padding, so text in rows, cards and buttons lines up.
+    readonly property int inset: Style.spacing.controlPaddingX
+    // Puts the refresh glyph, not its button box, on the content line.
+    readonly property int refreshTrail: Math.max(0, inset - Math.round((refreshCmdBtn.width - refreshCmdBtn.fontSize) / 2))
     readonly property bool hasMediaAbove: !!(panel && panel.mediaPlayerVisible)
 
     PanelSeparator {
@@ -31,7 +36,7 @@ Column {
         spacing: Style.space(6)
 
         CursorSurface {
-            width: Math.max(1, parent.width - (panel.commandsExpanded ? refreshCmdBtn.implicitWidth + Style.space(6) : 0))
+            width: Math.max(1, parent.width - (panel.commandsExpanded ? refreshCmdBtn.implicitWidth + Style.space(6) + root.refreshTrail : 0))
             implicitHeight: headerRow.implicitHeight + Style.space(6)
             hasCursor: panel.cursorActive && panel.focusSection === "commands" && !panel.commandsExpanded
             radius: Style.cornerRadius
@@ -52,6 +57,7 @@ Column {
             Row {
                 id: headerRow
                 anchors.left: parent.left
+                anchors.leftMargin: root.inset
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.space(6)
 
@@ -93,6 +99,7 @@ Column {
         Text {
             textFormat: Text.PlainText
             visible: !!root.service && root.service.commandsLoading
+            leftPadding: root.inset
             text: "Loading commands..."
             color: Qt.darker(root.foreground, 1.4)
             font.family: root.fontFamily
@@ -102,6 +109,7 @@ Column {
         Text {
             textFormat: Text.PlainText
             visible: !!root.service && !root.service.commandsLoading && (!root.service.remoteCommands || root.service.remoteCommands.length === 0)
+            leftPadding: root.inset
             text: "No remote commands configured"
             color: Qt.darker(root.foreground, 1.4)
             font.family: root.fontFamily
@@ -137,12 +145,13 @@ Column {
                     id: cmdRow
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    anchors.leftMargin: Style.space(8)
-                    anchors.rightMargin: Style.space(8)
+                    anchors.leftMargin: root.inset
+                    anchors.rightMargin: root.inset
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: Style.space(6)
 
                     Text {
+                        id: cmdIcon
                         textFormat: Text.PlainText
                         text: "󰘳"
                         color: Qt.darker(root.foreground, 1.4)
@@ -160,7 +169,7 @@ Column {
                         font.family: root.fontFamily
                         font.pixelSize: Style.font.bodySmall
                         elide: Text.ElideRight
-                        width: Math.max(1, parent.width - Style.space(20))
+                        width: Math.max(1, parent.width - cmdIcon.implicitWidth - parent.spacing)
                         anchors.verticalCenter: parent.verticalCenter
                     }
                 }

@@ -19,6 +19,13 @@ Column {
     readonly property string deviceName: panel ? panel.deviceName : "KDE Connect"
     readonly property color foreground: bar ? bar.foreground : "#ffffff"
     readonly property string fontFamily: bar ? bar.fontFamily : "sans-serif"
+    // One content line on each side, shared by every section. It is the theme's
+    // control padding, so text in rows, cards and buttons lines up.
+    readonly property int inset: Style.spacing.controlPaddingX
+    // Buttons inside a row keep a gutter from its rounded edge and give the
+    // same amount back in padding, so their label still ends on the content line.
+    readonly property int gutter: Style.space(4)
+    readonly property int rowButtonPadding: Math.max(0, inset - gutter - Style.normalBorderWidth)
 
     readonly property bool showBattery: !panel || (typeof panel.getSetting === "function" ? panel.getSetting("showBatteryStats", true) : true)
     readonly property bool showNetwork: !panel || (typeof panel.getSetting === "function" ? panel.getSetting("showNetworkStats", true) : true)
@@ -32,6 +39,8 @@ Column {
         Row {
             id: headerControls
             anchors.right: parent.right
+            // Put the last glyph, not its button box, on the content line.
+            anchors.rightMargin: Math.max(0, root.inset - Math.round((settingsButton.width - settingsButton.fontSize) / 2))
             anchors.verticalCenter: parent.verticalCenter
             spacing: Style.space(4)
 
@@ -45,6 +54,7 @@ Column {
             }
 
             PanelActionButton {
+                id: settingsButton
                 iconText: "󰒓"
                 tooltipText: "Open KDE Connect application"
                 foreground: root.foreground
@@ -56,6 +66,7 @@ Column {
         Column {
             id: hero
             anchors.left: parent.left
+            anchors.leftMargin: root.inset
             anchors.right: headerControls.left
             anchors.rightMargin: Style.space(8)
             anchors.verticalCenter: parent.verticalCenter
@@ -66,6 +77,7 @@ Column {
                 spacing: Style.space(6)
 
                 Text {
+                    id: heroIcon
                     textFormat: Text.PlainText
                     visible: root.showDeviceTypeIcons && !!(root.device && root.device.type && root.device.type !== "unknown")
                     text: root.service ? root.service.deviceTypeIcon(root.device ? root.device.type : "") : ""
@@ -84,7 +96,7 @@ Column {
                     font.pixelSize: Style.font.title
                     font.bold: true
                     elide: Text.ElideRight
-                    width: Math.max(1, parent.width - (root.showDeviceTypeIcons && !!(root.device && root.device.type && root.device.type !== "unknown") ? Style.space(24) : 0))
+                    width: Math.max(1, parent.width - (heroIcon.visible ? heroIcon.implicitWidth + parent.spacing : 0))
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
@@ -150,7 +162,7 @@ Column {
             textFormat: Text.PlainText
             anchors.left: parent.left
             anchors.right: dismissButton.left
-            anchors.leftMargin: Style.space(10)
+            anchors.leftMargin: root.inset
             anchors.rightMargin: Style.space(4)
             anchors.verticalCenter: parent.verticalCenter
             text: {
@@ -170,7 +182,7 @@ Column {
         MouseArea {
             id: dismissButton
             anchors.right: parent.right
-            anchors.rightMargin: Style.space(6)
+            anchors.rightMargin: Math.max(0, root.inset - Style.space(5))
             anchors.verticalCenter: parent.verticalCenter
             width: Style.space(18)
             height: Style.space(18)
@@ -215,7 +227,8 @@ Column {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            anchors.margins: Style.space(8)
+            anchors.leftMargin: root.inset
+            anchors.rightMargin: root.inset
             spacing: Style.space(6)
 
             Text {
@@ -266,6 +279,7 @@ Column {
 
     PanelSectionHeader {
         text: "DEVICES"
+        leftPadding: root.inset
         foreground: root.foreground
         fontFamily: root.fontFamily
     }
@@ -311,8 +325,8 @@ Column {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: Style.space(8)
-                anchors.rightMargin: Style.space(8)
+                anchors.leftMargin: root.inset
+                anchors.rightMargin: root.gutter
                 implicitHeight: Math.max(leftInfoRow.implicitHeight, rightActionItem.implicitHeight) + Style.space(4)
 
                 Row {
@@ -324,6 +338,7 @@ Column {
                     spacing: Style.space(8)
 
                     Text {
+                        id: rowIcon
                         textFormat: Text.PlainText
                         visible: root.showDeviceTypeIcons
                         text: (root.service && modelData) ? root.service.deviceTypeIcon(modelData.type) : "󰄜"
@@ -335,7 +350,7 @@ Column {
 
                     Column {
                         spacing: Style.space(1)
-                        width: Math.max(1, leftInfoRow.width - (root.showDeviceTypeIcons ? Style.space(22) : 0))
+                        width: Math.max(1, leftInfoRow.width - (rowIcon.visible ? rowIcon.implicitWidth + leftInfoRow.spacing : 0))
                         anchors.verticalCenter: parent.verticalCenter
 
                         Text {
@@ -387,6 +402,7 @@ Column {
                             foreground: root.foreground
                             fontFamily: root.fontFamily
                             fontSize: Style.font.bodySmall
+                            horizontalPadding: root.rowButtonPadding
                             onClicked: if (modelData) panel.cancelUnpairConfirm(modelData.id)
                         }
                     }
@@ -398,6 +414,7 @@ Column {
                         foreground: root.foreground
                         fontFamily: root.fontFamily
                         fontSize: Style.font.bodySmall
+                        horizontalPadding: root.rowButtonPadding
                         onClicked: {
                             if (root.service && modelData) {
                                 root.service.setPendingPairing(modelData.id, "")
@@ -413,6 +430,7 @@ Column {
                         foreground: root.foreground
                         fontFamily: root.fontFamily
                         fontSize: Style.font.bodySmall
+                        horizontalPadding: root.rowButtonPadding
                     }
 
                     Row {
@@ -434,6 +452,7 @@ Column {
                             foreground: root.foreground
                             fontFamily: root.fontFamily
                             fontSize: Style.font.bodySmall
+                            horizontalPadding: root.rowButtonPadding
                             enabled: devicePendingState === ""
                             onClicked: if (root.service && modelData) root.service.rejectPairing(modelData.id)
                         }
@@ -445,6 +464,7 @@ Column {
                         foreground: root.foreground
                         fontFamily: root.fontFamily
                         fontSize: Style.font.bodySmall
+                        horizontalPadding: root.rowButtonPadding
                         onClicked: {
                             if (modelData) {
                                 panel.selectDevice(modelData.id)
@@ -459,6 +479,7 @@ Column {
                         foreground: root.foreground
                         fontFamily: root.fontFamily
                         fontSize: Style.font.bodySmall
+                        horizontalPadding: root.rowButtonPadding
                         onClicked: {
                             if (modelData) {
                                 panel.selectDevice(modelData.id)
@@ -473,6 +494,7 @@ Column {
 
     Column {
         visible: !root.service || root.service.devices.length === 0
+        leftPadding: root.inset
         spacing: Style.space(6)
         width: parent.width
 

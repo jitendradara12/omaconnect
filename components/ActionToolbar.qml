@@ -19,6 +19,9 @@ Column {
     readonly property var device: panel ? panel.device : null
     readonly property color foreground: bar ? bar.foreground : "#ffffff"
     readonly property string fontFamily: bar ? bar.fontFamily : "sans-serif"
+    // One content line on each side, shared by every section. It is the theme's
+    // control padding, so text in rows, cards and buttons lines up.
+    readonly property int inset: Style.spacing.controlPaddingX
 
     PanelSeparator { foreground: root.foreground }
 
@@ -27,15 +30,35 @@ Column {
         // section headers as PlainText already; only a non-stock host is
         // outside this repo's control.
         text: (root.device && root.device.type && root.device.type !== "unknown") ? (root.device.type.toUpperCase() + " ACTIONS") : "ACTIONS"
+        leftPadding: root.inset
         foreground: root.foreground
         fontFamily: root.fontFamily
     }
 
     Flow {
+        id: actionFlow
         width: parent.width
         spacing: Style.space(6)
+
+        // Share the leftover width, so one line of actions fills the panel
+        // whatever the font. Actions that do not fit wrap at their own width.
+        property int revision: 0
+        readonly property int spare: {
+            revision
+            var used = spacing * Math.max(0, actionRepeater.count - 1)
+            for (var i = 0; i < actionRepeater.count; i++) {
+                var item = actionRepeater.itemAt(i)
+                if (!item) return 0
+                used += item.implicitWidth
+            }
+            return Math.max(0, Math.floor(width - used))
+        }
+
         Repeater {
+            id: actionRepeater
             model: panel ? panel.availableActions : []
+            onItemAdded: actionFlow.revision++
+            onItemRemoved: actionFlow.revision++
             delegate: CursorSurface {
                 id: actionSurface
                 required property string modelData
@@ -75,6 +98,9 @@ Column {
                 }
 
                 implicitWidth: actionRowContent.implicitWidth + Style.space(16)
+                // The first actions take the odd pixels of the division.
+                width: implicitWidth + Math.floor(actionFlow.spare / actionRepeater.count)
+                    + (index < actionFlow.spare % actionRepeater.count ? 1 : 0)
                 implicitHeight: actionRowContent.implicitHeight + Style.space(8)
                 radius: Style.cornerRadius
                 hasCursor: panel.cursorActive && panel.focusSection === "actions" && panel.actionSelectedIndex === index
