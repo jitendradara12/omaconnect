@@ -2393,22 +2393,35 @@ class QmlWiringAndContractTests(unittest.TestCase):
     self.assertIn("hasBattery", bar_widget)
     self.assertIn("slotSize", bar_widget)
     self.assertIn("Style.bar.iconSlot", bar_widget)
+    # Omarchy 4.5+ scales `text` to fit one icon, so the figure goes in
+    # `labelText`, assigned from code so shells without it still load.
+    self.assertIn('"labelText" in buttonItem', bar_widget)
+    self.assertIn("buttonItem.labelText = Qt.binding(", bar_widget)
+    self.assertNotRegex(bar_widget, r"(?m)^\s*labelText\s*:")
 
-    def evaluate_bar_text(device, settings, icon="📱"):
+    def evaluate_bar_button(device, settings, icon="📱", has_label_text=True):
+        """Return the button's (text, labelText)."""
         dev_icon = icon if (device and (not settings or settings.get("showDeviceTypeIcons", True))) else "󰄜"
         has_battery = bool(device and device.get("reachable") and device.get("battery", -1) >= 0)
         show_bar_battery = bool(settings and settings.get("showBarBattery") is True and has_battery)
-        return f"{dev_icon} {device['battery']}%" if show_bar_battery else dev_icon
+        if not show_bar_battery:
+            return dev_icon, ""
+        if has_label_text:
+            return dev_icon, f"{device['battery']}%"
+        return f"{dev_icon} {device['battery']}%", ""
 
-    self.assertEqual(evaluate_bar_text({"reachable": True, "battery": 85}, {}), "📱")
-    self.assertEqual(evaluate_bar_text({"reachable": True, "battery": 85}, {"showBarBattery": False}), "📱")
-    self.assertEqual(evaluate_bar_text({"reachable": True, "battery": 85}, {"showBarBattery": True}), "📱 85%")
-    self.assertEqual(evaluate_bar_text({"reachable": False, "battery": 85}, {"showBarBattery": True}), "📱")
-    self.assertEqual(evaluate_bar_text({"reachable": True, "battery": -1}, {"showBarBattery": True}), "📱")
-    self.assertEqual(evaluate_bar_text(None, {"showBarBattery": True}), "󰄜")
+    charged = {"reachable": True, "battery": 85}
+    shown = {"showBarBattery": True}
+    self.assertEqual(evaluate_bar_button(charged, {}), ("📱", ""))
+    self.assertEqual(evaluate_bar_button(charged, {"showBarBattery": False}), ("📱", ""))
+    self.assertEqual(evaluate_bar_button(charged, shown), ("📱", "85%"))
+    self.assertEqual(evaluate_bar_button(charged, shown, has_label_text=False), ("📱 85%", ""))
+    self.assertEqual(evaluate_bar_button({"reachable": False, "battery": 85}, shown), ("📱", ""))
+    self.assertEqual(evaluate_bar_button({"reachable": True, "battery": -1}, shown), ("📱", ""))
+    self.assertEqual(evaluate_bar_button(None, shown), ("󰄜", ""))
     self.assertEqual(
-        evaluate_bar_text({"reachable": True, "battery": 85}, {"showBarBattery": True, "showBatteryStats": False}),
-        "📱 85%",
+        evaluate_bar_button(charged, {"showBarBattery": True, "showBatteryStats": False}),
+        ("📱", "85%"),
     )
 
   def test_file_transfer_concurrency_decoupling(self):

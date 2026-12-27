@@ -69,11 +69,30 @@ BarWidget {
         id: buttonItem
         anchors.fill: parent
         bar: root.bar
-        slotSize: Style.bar.iconSlot * (root.showBarBattery && (!root.bar || !root.bar.vertical) ? 2 : 1)
+        // Omarchy 4.5+ scales `text` down to fit a single icon, so the figure
+        // goes in `labelText` there. 4.0 has no `labelText` and draws `text` at
+        // its natural size. From 4.6 (`labelExtent`) the slot grows with the label.
+        readonly property bool showLabel: root.showBarBattery && !buttonItem.vertical
+        readonly property bool hasLabelText: "labelText" in buttonItem
+        slotSize: {
+            if (!showLabel) return Style.bar.iconSlot
+            if (!("labelExtent" in buttonItem)) return Style.bar.iconSlot * 2
+            // Narrow glyphs leave spare room around them: trim some of it.
+            return Style.bar.iconSlot - Style.space(4)
+        }
         text: {
             var icon = root.device && root.service && root.settings && root.settings.showDeviceTypeIcons !== false
                 ? root.service.deviceTypeIcon(root.device.type) : "󰄜"
-            return root.showBarBattery ? (icon + " " + root.device.battery + "%") : icon
+            return root.showBarBattery && !hasLabelText ? (icon + " " + root.device.battery + "%") : icon
+        }
+        // Assigned from code: naming `labelText` declaratively would stop the
+        // widget from loading on a shell that does not have it.
+        Component.onCompleted: {
+            if (hasLabelText) {
+                buttonItem.labelText = Qt.binding(function() {
+                    return buttonItem.showLabel ? root.device.battery + "%" : ""
+                })
+            }
         }
         // Device-controlled string in a shell-owned sink: root.deviceName comes
         // from the remote device. The stock shell already renders tooltips as
