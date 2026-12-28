@@ -43,6 +43,7 @@ omarchy bar set omaconnect defaultPingMessage "On my way"
 ```
 
 While the phone charges, a bolt marks the bar icon, with or without the percentage.
+While the selected device is not connected, the bar icon is crossed out.
 
 | Setting               | Default | Description                                    |
 | --------------------- | ------- | ---------------------------------------------- |

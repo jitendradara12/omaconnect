@@ -31,6 +31,7 @@ Item {
     property alias daemonAvailable: controller.daemonAvailable
     property alias sessionBusAvailable: controller.sessionBusAvailable
     property alias scanning: controller.scanning
+    property alias scanned: controller.scanned
     property alias discoveryState: controller.discoveryState
     property alias discoveryMessage: controller.discoveryMessage
     property alias actionState: controller.actionState
@@ -178,6 +179,10 @@ Item {
 
     function deviceTypeIcon(type) {
         return controller.deviceTypeIcon(type)
+    }
+
+    function deviceOfflineIcon(type) {
+        return controller.deviceOfflineIcon(type)
     }
 
     function deviceBatteryText(device, showBattery, showNetwork) {
