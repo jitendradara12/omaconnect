@@ -54,6 +54,14 @@ Column {
             }
 
             PanelActionButton {
+                iconText: "󰘮"
+                tooltipText: "Customize"
+                foreground: root.foreground
+                fontFamily: root.fontFamily
+                onClicked: if (root.panel) root.panel.openCustomize()
+            }
+
+            PanelActionButton {
                 id: settingsButton
                 iconText: "󰒓"
                 tooltipText: "Open KDE Connect application"

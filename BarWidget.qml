@@ -4,6 +4,7 @@ import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "bridge" as OmaconnectBridge
 
@@ -26,6 +27,9 @@ BarWidget {
     readonly property string deviceName: device && typeof device.name === "string" ? device.name : "KDE Connect"
     readonly property bool hasBattery: !!(device && device.reachable && device.capabilities && device.capabilities.battery && device.battery >= 0)
     readonly property bool showBarBattery: !!(root.settings && root.settings.showBarBattery && root.hasBattery)
+    // Independent of `showBarBattery`: the mark stays when the figure is hidden.
+    readonly property bool charging: !!(root.hasBattery && (!root.settings || root.settings.showBatteryStats !== false)
+        && (root.device.isCharging || root.device.charging))
     readonly property Item button: buttonItem
     readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
     readonly property bool popoutSwitchClosing: panelLoader.item ? panelLoader.item.popoutSwitchClosing === true : false
@@ -74,6 +78,12 @@ BarWidget {
         // its natural size. From 4.6 (`labelExtent`) the slot grows with the label.
         readonly property bool showLabel: root.showBarBattery && !buttonItem.vertical
         readonly property bool hasLabelText: "labelText" in buttonItem
+        // The bolt sits on the icon's corner. Before 4.6 there is no
+        // `labelExtent` to say where a figure leaves the icon, so beside one
+        // the bolt is written with it instead.
+        readonly property bool badgeFits: "labelExtent" in buttonItem
+            || !(hasLabelText ? showLabel : root.showBarBattery)
+        readonly property string inlineBolt: root.charging && !badgeFits ? "󱐋" : ""
         slotSize: {
             if (!showLabel) return Style.bar.iconSlot
             if (!("labelExtent" in buttonItem)) return Style.bar.iconSlot * 2
@@ -83,14 +93,14 @@ BarWidget {
         text: {
             var icon = root.device && root.service && root.settings && root.settings.showDeviceTypeIcons !== false
                 ? root.service.deviceTypeIcon(root.device.type) : "󰄜"
-            return root.showBarBattery && !hasLabelText ? (icon + " " + root.device.battery + "%") : icon
+            return root.showBarBattery && !hasLabelText ? (icon + " " + inlineBolt + root.device.battery + "%") : icon
         }
         // Assigned from code: naming `labelText` declaratively would stop the
         // widget from loading on a shell that does not have it.
         Component.onCompleted: {
             if (hasLabelText) {
                 buttonItem.labelText = Qt.binding(function() {
-                    return buttonItem.showLabel ? root.device.battery + "%" : ""
+                    return buttonItem.showLabel ? buttonItem.inlineBolt + root.device.battery + "%" : ""
                 })
             }
         }
@@ -108,6 +118,21 @@ BarWidget {
 
         onPressed: function(b) {
             root.togglePanel()
+        }
+
+        Text {
+            visible: root.charging && buttonItem.badgeFits
+            textFormat: Text.PlainText
+            text: "󱐋"
+            color: Commons.Color.accent
+            style: Text.Outline
+            styleColor: Commons.Color.background
+            font.family: buttonItem.fontFamily
+            font.pixelSize: Math.round(Style.bar.iconSize * 0.8)
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: Math.round(Style.bar.iconSize * 0.5)
+                + ("labelExtent" in buttonItem ? buttonItem.labelExtent / 2 : 0)
+            anchors.verticalCenterOffset: Math.round(Style.bar.iconSize * 0.3)
         }
     }
 
