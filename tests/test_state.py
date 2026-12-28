@@ -2399,30 +2399,49 @@ class QmlWiringAndContractTests(unittest.TestCase):
     self.assertIn("buttonItem.labelText = Qt.binding(", bar_widget)
     self.assertNotRegex(bar_widget, r"(?m)^\s*labelText\s*:")
 
-    def evaluate_bar_button(device, settings, icon="📱", has_label_text=True):
-        """Return the button's (text, labelText)."""
+    def evaluate_bar_button(device, settings, icon="📱", has_label_text=True, has_label_extent=True):
+        """Return the button's (text, labelText, badge shown)."""
         dev_icon = icon if (device and (not settings or settings.get("showDeviceTypeIcons", True))) else "󰄜"
         has_battery = bool(device and device.get("reachable") and device.get("battery", -1) >= 0)
         show_bar_battery = bool(settings and settings.get("showBarBattery") is True and has_battery)
+        charging = bool(has_battery and (not settings or settings.get("showBatteryStats", True))
+                        and device.get("charging"))
+        show_label = show_bar_battery  # horizontal bar
+        badge_fits = has_label_extent or not (show_label if has_label_text else show_bar_battery)
+        inline_bolt = "󱐋" if charging and not badge_fits else ""
+        badge = charging and badge_fits
         if not show_bar_battery:
-            return dev_icon, ""
+            return dev_icon, "", badge
         if has_label_text:
-            return dev_icon, f"{device['battery']}%"
-        return f"{dev_icon} {device['battery']}%", ""
+            return dev_icon, f"{inline_bolt}{device['battery']}%", badge
+        return f"{dev_icon} {inline_bolt}{device['battery']}%", "", badge
 
-    charged = {"reachable": True, "battery": 85}
+    idle = {"reachable": True, "battery": 85}
     shown = {"showBarBattery": True}
-    self.assertEqual(evaluate_bar_button(charged, {}), ("📱", ""))
-    self.assertEqual(evaluate_bar_button(charged, {"showBarBattery": False}), ("📱", ""))
-    self.assertEqual(evaluate_bar_button(charged, shown), ("📱", "85%"))
-    self.assertEqual(evaluate_bar_button(charged, shown, has_label_text=False), ("📱 85%", ""))
-    self.assertEqual(evaluate_bar_button({"reachable": False, "battery": 85}, shown), ("📱", ""))
-    self.assertEqual(evaluate_bar_button({"reachable": True, "battery": -1}, shown), ("📱", ""))
-    self.assertEqual(evaluate_bar_button(None, shown), ("󰄜", ""))
+    self.assertEqual(evaluate_bar_button(idle, {}), ("📱", "", False))
+    self.assertEqual(evaluate_bar_button(idle, {"showBarBattery": False}), ("📱", "", False))
+    self.assertEqual(evaluate_bar_button(idle, shown), ("📱", "85%", False))
+    self.assertEqual(evaluate_bar_button(idle, shown, has_label_text=False, has_label_extent=False),
+                     ("📱 85%", "", False))
+    self.assertEqual(evaluate_bar_button({"reachable": False, "battery": 85}, shown), ("📱", "", False))
+    self.assertEqual(evaluate_bar_button({"reachable": True, "battery": -1}, shown), ("📱", "", False))
+    self.assertEqual(evaluate_bar_button(None, shown), ("󰄜", "", False))
     self.assertEqual(
-        evaluate_bar_button(charged, {"showBarBattery": True, "showBatteryStats": False}),
-        ("📱", "85%"),
+        evaluate_bar_button(idle, {"showBarBattery": True, "showBatteryStats": False}),
+        ("📱", "85%", False),
     )
+
+    plugged = {"reachable": True, "battery": 85, "charging": True}
+    # 4.6+: the badge marks the icon, with or without the figure.
+    self.assertEqual(evaluate_bar_button(plugged, {}), ("📱", "", True))
+    self.assertEqual(evaluate_bar_button(plugged, shown), ("📱", "85%", True))
+    # Before 4.6, beside a figure the bolt is written with it.
+    self.assertEqual(evaluate_bar_button(plugged, shown, has_label_extent=False), ("📱", "󱐋85%", False))
+    self.assertEqual(evaluate_bar_button(plugged, shown, has_label_text=False, has_label_extent=False),
+                     ("📱 󱐋85%", "", False))
+    self.assertEqual(evaluate_bar_button(plugged, {}, has_label_extent=False), ("📱", "", True))
+    self.assertEqual(evaluate_bar_button(plugged, {"showBatteryStats": False}), ("📱", "", False))
+    self.assertEqual(evaluate_bar_button({**plugged, "reachable": False}, shown), ("📱", "", False))
 
   def test_file_transfer_concurrency_decoupling(self):
     controller_source = (ROOT / "KdeConnectController.qml").read_text()

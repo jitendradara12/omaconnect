@@ -32,11 +32,13 @@ Firewall changes are a separate action under **Allow in Firewall** when needed.
 - **Remote commands.** Run custom commands configured on paired devices.
 - **Pairing.** Manage requests, verification keys, and unpairing.
 - **Network discovery.** Add Tailscale peers or custom LAN and VPN IP addresses.
-- **Bar widget.** Show connection and battery status directly in the Omarchy bar.
+- **Bar widget.** Show connection, battery and charging status directly in the Omarchy bar.
 
 ## Preferences
 
 Configure OmaConnect in Omarchy bar widget settings.
+
+While the phone charges, a bolt marks the bar icon, with or without the percentage.
 
 | Setting               | Default | Description                                    |
 | --------------------- | ------- | ---------------------------------------------- |

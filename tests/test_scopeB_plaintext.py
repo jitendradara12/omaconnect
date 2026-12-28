@@ -243,7 +243,7 @@ Column {
     def test_scanner_finds_expected_text_block_inventory(self):
         """Sanity: the owned files expose the Text blocks these contracts pin."""
         total = sum(len(find_text_blocks(load(path))) for path in OWNED_QML_FILES)
-        self.assertEqual(total, 48)
+        self.assertEqual(total, 49)
 
 
 class DeviceDerivedBindingsArePlainTextTests(unittest.TestCase):
