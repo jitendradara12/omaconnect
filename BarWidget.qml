@@ -25,6 +25,10 @@ BarWidget {
     }
     readonly property var device: service ? service.selectedDevice : null
     readonly property string deviceName: device && typeof device.name === "string" ? device.name : "KDE Connect"
+    // Judged on the selected device, like the percentage. Off until a first
+    // scan has answered, so a shell restart does not flash the crossed-out icon.
+    readonly property bool disconnected: !!(service && service.scanned
+        && !(device && device.paired && device.reachable))
     readonly property bool hasBattery: !!(device && device.reachable && device.capabilities && device.capabilities.battery && device.battery >= 0)
     readonly property bool showBarBattery: !!(root.settings && root.settings.showBarBattery && root.hasBattery)
     // Independent of `showBarBattery`: the mark stays when the figure is hidden.
@@ -91,8 +95,10 @@ BarWidget {
             return Style.bar.iconSlot - Style.space(4)
         }
         text: {
-            var icon = root.device && root.service && root.settings && root.settings.showDeviceTypeIcons !== false
-                ? root.service.deviceTypeIcon(root.device.type) : "󰄜"
+            var type = root.device && root.settings && root.settings.showDeviceTypeIcons !== false ? root.device.type : ""
+            var icon = "󰄜"
+            if (root.service)
+                icon = root.disconnected ? root.service.deviceOfflineIcon(type) : root.service.deviceTypeIcon(type)
             return root.showBarBattery && !hasLabelText ? (icon + " " + inlineBolt + root.device.battery + "%") : icon
         }
         // Assigned from code: naming `labelText` declaratively would stop the

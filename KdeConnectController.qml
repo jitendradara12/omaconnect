@@ -9,6 +9,7 @@ Item {
     property bool daemonAvailable: false
     property bool sessionBusAvailable: false
     property bool scanning: false
+    property bool scanned: false
     property string discoveryState: "starting"
     property string discoveryMessage: "Checking KDE Connect"
     property int generation: 0
@@ -125,6 +126,15 @@ Item {
         if (t === "desktop") return "󰍹"
         if (t === "tv") return "󰵔"
         return "󰄜"
+    }
+
+    // The crossed-out glyphs. The font has none for tablets.
+    function deviceOfflineIcon(type) {
+        var t = String(type || "").toLowerCase().trim()
+        if (t === "laptop") return "󰛧"
+        if (t === "desktop") return "󰶐"
+        if (t === "tv") return "󰠻"
+        return "󰥐"
     }
 
     function deviceBatteryText(device, showBattery, showNetwork) {
@@ -443,6 +453,7 @@ Item {
             discoveryState = "unavailable"
             discoveryMessage = "KDE Connect unavailable"
         }
+        scanned = true
         if (scanQueued) {
             scanQueued = false
             root.refresh(true)
