@@ -36,7 +36,11 @@ Firewall changes are a separate action under **Allow in Firewall** when needed.
 
 ## Preferences
 
-Configure OmaConnect in Omarchy bar widget settings.
+The sliders button at the top of the panel (or `o`) opens a page with a switch for every on/off option below. `defaultPingMessage` is set from a terminal:
+
+```bash
+omarchy bar set omaconnect defaultPingMessage "On my way"
+```
 
 While the phone charges, a bolt marks the bar icon, with or without the percentage.
 

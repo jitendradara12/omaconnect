@@ -41,6 +41,10 @@ Panel {
     property bool networkExpanded: false
     property int networkSelectedIndex: 0
     property string unpairConfirmingId: ""
+    // The customization page replaces the device sections while it is shown.
+    property bool customizing: false
+    property int customizeIndex: 0
+    property var unsavedSettings: ({})
 
     property string activeComposer: "none"
     property string draftPing: ""
@@ -130,6 +134,7 @@ Panel {
     function open() {
         if (unpairConfirmingId) cancelUnpairConfirm(unpairConfirmingId)
         unpairConfirmingId = ""
+        closeCustomize()
         root.controller.show()
         if (service && device && device.paired && device.reachable && device.capabilities && device.capabilities.media) {
             service.fetchMediaStatus(device.id)
@@ -162,6 +167,76 @@ Panel {
         }
         return defaultValue
     }
+
+    function settingsWith(changes) {
+        var entry = { id: root.moduleName }
+        for (var existing in root.settings) if (existing !== "id") entry[existing] = root.settings[existing]
+        for (var key in changes) entry[key] = changes[key]
+        return entry
+    }
+
+    // Saving shell.json holds up the whole shell for a few hundred
+    // milliseconds, long enough to freeze a switch half way. The panel and the
+    // bar icon take the new value at once; the save waits for the taps to stop.
+    function persistSetting(key, value) {
+        var changes = {}
+        for (var pending in unsavedSettings) changes[pending] = unsavedSettings[pending]
+        changes[key] = value
+        unsavedSettings = changes
+        var entry = settingsWith(changes)
+        root.settings = entry
+        if (root.hostWidget && "settings" in root.hostWidget) root.hostWidget.settings = entry
+        saveTimer.restart()
+    }
+
+    function saveSettings() {
+        var entry = settingsWith(unsavedSettings)
+        unsavedSettings = ({})
+        if (root.bar && root.bar.shell && typeof root.bar.shell.updateEntryInline === "function")
+            root.bar.shell.updateEntryInline(root.moduleName, entry)
+    }
+
+    Timer {
+        id: saveTimer
+        interval: 600
+        onTriggered: root.saveSettings()
+    }
+
+    function openCustomize() {
+        if (unpairConfirmingId) cancelUnpairConfirm(unpairConfirmingId)
+        if (activeComposer !== "none") closeComposer()
+        customizeIndex = 0
+        customizing = true
+        scrollView.contentItem.contentY = 0
+        // A text field left focused would keep the keys from the page.
+        keyCatcher.forceActiveFocus()
+    }
+
+    function closeCustomize() {
+        customizing = false
+        scrollView.contentItem.contentY = 0
+    }
+
+    function toggleOption(option) {
+        if (option) persistSetting(option.key, !getSetting(option.key, option.fallback))
+    }
+
+    function moveCustomize(delta) {
+        var last = customizePage.options.length - 1
+        customizeIndex = Math.max(0, Math.min(last, customizeIndex + delta))
+        // The scrollbars are off, so the cursor has to stay in view by itself.
+        var view = scrollView.contentItem
+        var row = customizePage.rowAt(customizeIndex)
+        if (customizeIndex === 0 || !row) view.contentY = 0
+        else {
+            var top = row.mapToItem(contentColumn, 0, 0).y
+            if (top < view.contentY) view.contentY = top
+            else if (top + row.height > view.contentY + view.height) view.contentY = top + row.height - view.height
+        }
+    }
+
+    // A pairing request is answered on the main page.
+    onIncomingRequestChanged: if (incomingRequest) closeCustomize()
 
     function getNetworkItemCount() {
         if (!networkExpanded) return 1
@@ -202,7 +277,9 @@ Panel {
     // onMoveRequested below. onTextKey keeps delegating here only so
     // Shift+letter (e.g. "J", which arrives as text) behaves the same.
     function moveDown() {
-        if (focusSection === "devices") {
+        if (customizing) {
+            moveCustomize(1)
+        } else if (focusSection === "devices") {
             var devList = (service && service.devices) ? service.devices : []
             if (devList.length > 0 && selectedIndex < devList.length - 1) select(1)
             else navigateNextSection()
@@ -219,7 +296,9 @@ Panel {
     }
 
     function moveUp() {
-        if (focusSection === "devices") {
+        if (customizing) {
+            moveCustomize(-1)
+        } else if (focusSection === "devices") {
             if (selectedIndex > 0) select(-1)
             else navigatePrevSection()
         } else if (focusSection === "commands" && commandsExpanded) {
@@ -234,6 +313,7 @@ Panel {
     }
 
     function moveRight() {
+        if (customizing) return
         if (focusSection === "actions") {
             if (actionSelectedIndex < availableActions.length - 1) actionSelectedIndex++
             else navigateNextSection()
@@ -246,7 +326,9 @@ Panel {
     }
 
     function moveLeft() {
-        if (focusSection === "actions") {
+        if (customizing) {
+            closeCustomize()
+        } else if (focusSection === "actions") {
             if (actionSelectedIndex > 0) actionSelectedIndex--
             else navigatePrevSection()
         } else if (focusSection === "media") {
@@ -466,7 +548,9 @@ Panel {
     }
 
     function activate() {
-        if (focusSection === "devices") {
+        if (customizing) {
+            toggleOption(customizePage.options[customizeIndex])
+        } else if (focusSection === "devices") {
             var list = service ? service.devices : []
             var dev = list[selectedIndex]
             if (dev && service) {
@@ -567,7 +651,8 @@ Panel {
             }
             onActivateRequested: root.activate()
             onCloseRequested: {
-                if (root.unpairConfirmingId) root.cancelUnpairConfirm(root.unpairConfirmingId)
+                if (root.customizing) root.closeCustomize()
+                else if (root.unpairConfirmingId) root.cancelUnpairConfirm(root.unpairConfirmingId)
                 else if (root.activeComposer !== "none") root.closeComposer()
                 else root.close()
             }
@@ -580,7 +665,16 @@ Panel {
                 if (root.activeComposer !== "none") return
                 if (!root.cursorActive) root.cursorActive = true
                 var key = String(value).toLowerCase()
-                if (key === "r" && root.service) {
+                // The device keys act on rows this page hides.
+                if (root.customizing) {
+                    if (key === "j") root.moveDown()
+                    else if (key === "k") root.moveUp()
+                    else if (key === "h" || key === "o") root.closeCustomize()
+                    return
+                }
+                if (key === "o") {
+                    root.openCustomize()
+                } else if (key === "r" && root.service) {
                     root.service.refresh(true)
                 } else if (key === "j" || key === "down") {
                     root.moveDown()
@@ -630,36 +724,47 @@ Panel {
             Column {
                 id: contentColumn
                 width: scrollView.width
-                spacing: Style.space(12)
 
-                DeviceSection {
-                    id: deviceSection
-                    panel: root
+                Column {
+                    width: parent.width
+                    spacing: Style.space(12)
+                    visible: !root.customizing
+
+                    DeviceSection {
+                        id: deviceSection
+                        panel: root
+                    }
+
+                    ActionToolbar {
+                        id: actionToolbar
+                        panel: root
+                    }
+
+                    ComposerSection {
+                        id: composerSection
+                        panel: root
+                    }
+
+                    MediaPlayerSection {
+                        id: mediaPlayerSection
+                        panel: root
+                    }
+
+                    RemoteCommandsSection {
+                        id: remoteCommandsSection
+                        panel: root
+                    }
+
+                    NetworkSection {
+                        id: networkSection
+                        panel: root
+                    }
                 }
 
-                ActionToolbar {
-                    id: actionToolbar
+                CustomizePage {
+                    id: customizePage
                     panel: root
-                }
-
-                ComposerSection {
-                    id: composerSection
-                    panel: root
-                }
-
-                MediaPlayerSection {
-                    id: mediaPlayerSection
-                    panel: root
-                }
-
-                RemoteCommandsSection {
-                    id: remoteCommandsSection
-                    panel: root
-                }
-
-                NetworkSection {
-                    id: networkSection
-                    panel: root
+                    visible: root.customizing
                 }
             }
         }

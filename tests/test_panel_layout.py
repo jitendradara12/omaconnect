@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = (
     "DeviceSection", "ActionToolbar", "ComposerSection",
     "MediaPlayerSection", "RemoteCommandsSection", "NetworkSection",
+    "CustomizePage",
 )
 
 

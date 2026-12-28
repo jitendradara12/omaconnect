@@ -23,6 +23,7 @@ OWNED_QML_FILES = [
     "components/RemoteCommandsSection.qml",
     "components/ComposerSection.qml",
     "components/ActionToolbar.qml",
+    "components/CustomizePage.qml",
     "BarWidget.qml",
 ]
 
@@ -243,7 +244,7 @@ Column {
     def test_scanner_finds_expected_text_block_inventory(self):
         """Sanity: the owned files expose the Text blocks these contracts pin."""
         total = sum(len(find_text_blocks(load(path))) for path in OWNED_QML_FILES)
-        self.assertEqual(total, 49)
+        self.assertEqual(total, 51)
 
 
 class DeviceDerivedBindingsArePlainTextTests(unittest.TestCase):
